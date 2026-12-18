@@ -66,5 +66,8 @@ th{color:var(--mut);font-weight:500}td input{margin:0}.table-wrap{overflow-x:aut
 .tag{padding:3px 10px;border-radius:99px;background:var(--glass);border:1px solid var(--line);font-size:.8rem;color:var(--mut)}
 .err{color:var(--bad);font-weight:500}
 @media print{body{background:#fff}body::before{display:none}body *{visibility:hidden}
- .ticket,.ticket *{visibility:visible;color:#000!important}.ticket{position:absolute;inset:0;margin:0;background:#fff;border-color:#000}}
+ .printable,.printable *{visibility:visible;color:#000!important}
+ .printable{position:absolute;top:0;left:0;right:0}
+ .printable .ticket,.printable .card{background:#fff;box-shadow:none;backdrop-filter:none;margin:0 0 16px;border:2px dashed #000}
+ .printable .card{border:1px solid #000}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
