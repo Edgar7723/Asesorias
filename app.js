@@ -10,12 +10,12 @@ const fmtDate = s => new Date(s+'T12:00:00').toLocaleDateString('es-MX',{weekday
 let CFG = {}, S = {};
 
 function view(name){
-  ['home','asesoria','cursos','admin'].forEach(v => $('#v-'+v).hidden = v !== name);
+  ['home','asesoria','cursos','consulta','admin'].forEach(v => $('#v-'+v).hidden = v !== name);
   window.scrollTo(0,0);
 }
 document.addEventListener('click', e => {
   const g = e.target.closest('[data-go]'); if(!g) return;
-  const v = g.dataset.go; v==='asesoria' ? startAsesoria() : v==='cursos' ? loadCursos() : view(v);
+  const v = g.dataset.go; v==='asesoria' ? startAsesoria() : v==='cursos' ? loadCursos() : v==='consulta' ? startConsulta() : view(v);
 });
 $('#home').onclick = e => { e.preventDefault(); location.hash=''; view('home'); };
 $('#modal').onclick = () => $('#modal').hidden = true;
@@ -34,7 +34,7 @@ function ticketHTML(t, msg){
   const rows = t.rows.map(([k,v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('');
   const txt = `Hola, soy ${t.alumno}. Mi ticket ${t.codigo}:\n` + t.rows.map(([k,v])=>`${k}: ${v}`).join('\n') + `\n${msg}`;
   const url = `https://wa.me/525540576196?text=${encodeURIComponent(txt)}`;
-  return `<div class="printable"><div class="ticket"><div class="code">${t.codigo}</div><dl>${rows}<dt>Estado</dt><dd>Pendiente de confirmación y pago</dd></dl></div>
+  return `<div class="printable"><div class="ticket"><div class="code">${t.codigo}</div><dl>${rows}<dt>Estado</dt><dd>Pendiente de confirmación y pago</dd></dl><p class="fine">Al generar este ticket aceptaste los términos y condiciones.</p></div>
    <div class="card">
      <h3>Datos para transferencia</h3>
      <p><b>Monto a transferir:</b> ${money(t.monto)}</p>
@@ -46,6 +46,57 @@ function ticketHTML(t, msg){
    <a class="wa" href="${url}" target="_blank" rel="noopener">Enviar ticket por WhatsApp</a>
    <p>Transfiere <b>${money(t.monto)}</b> colocando <b>${t.codigo}</b> en el concepto y envía tu comprobante por WhatsApp para confirmar.</p>
    <div class="row"><button class="ghost" onclick="window.print()">Descargar / imprimir</button><button class="ghost" data-go="home">Volver al inicio</button></div>`;
+}
+
+/* ===== Portada: precios y preguntas frecuentes ===== */
+const LUGAR_SESIONES = 'Las sesiones se realizan en línea por Google Meet. Cuando tu clase esté confirmada, el enlace de la reunión aparece en «Consultar mi ticket».';
+function renderInfo(){
+  const faq = [
+   ['¿Cómo agendo una clase?', `<ol><li>Pulsa «Agendar asesoría».</li><li>Elige tu nivel y la materia.</li><li>Elige la duración: 1 o 2 horas.</li><li>Selecciona fecha y un horario disponible.</li><li>Llena tus datos y acepta los términos y condiciones.</li><li>Se genera tu ticket: transfiere el monto con tu código en el concepto y envía el comprobante por WhatsApp. Tu clase queda confirmada cuando se verifique tu pago, y tu enlace de Google Meet aparece en «Consultar mi ticket».</li></ol>`],
+   ['¿Cuánto cuestan las asesorías?', `<p>1 hora: <b>${money(PRECIOS[1])}</b>. 2 horas: <b>${money(PRECIOS[2])}</b>. El pago se hace por transferencia.</p>`],
+   ['¿Dónde se realizan las sesiones?', `<p>${esc(LUGAR_SESIONES)}</p>`],
+   ['¿Qué pasa si hay una desconexión durante la clase?', `<p>Si el alumno o el profesor se desconectan y el tiempo restante de la clase es de más de 25 minutos, la clase se puede reagendar sin costo adicional. Si el tiempo restante es de 25 minutos o menos, no aplica el reagendado sin costo.</p>`],
+   ['¿Cómo sé si mi ticket fue confirmado?', `<p>Pulsa «Consultar mi ticket» y escribe tu código y tu teléfono. Si ya está confirmado, ahí mismo aparece tu enlace de Google Meet.</p>`]
+  ];
+  $('#info').innerHTML = `<h2>Precios</h2><div class="prices">${[1,2].map(n=>`<div class="card"><p>${n} hora${n>1?'s':''}</p><div class="price">${money(PRECIOS[n])}</div></div>`).join('')}</div>
+   <h2>Preguntas frecuentes</h2>${faq.map(([q,a])=>`<details class="faq"><summary>${q}</summary>${a}</details>`).join('')}`;
+}
+
+/* ===== Términos y condiciones (se aceptan al generar el ticket) ===== */
+const terminos = () => [
+  'Este ticket es una solicitud: tu horario o lugar queda reservado cuando se verifique tu pago y se confirme el ticket.',
+  `Asesorías: ${money(PRECIOS[1])} por 1 hora y ${money(PRECIOS[2])} por 2 horas. Cursos: el precio indicado en cada curso.`,
+  'El pago se hace por transferencia, colocando el código del ticket en el concepto, y el comprobante se envía por WhatsApp.',
+  'Si hay una desconexión del alumno o del profesor durante la clase y el tiempo restante de la sesión es de más de 25 minutos, la clase se reagenda sin costo adicional. Si el tiempo restante es de 25 minutos o menos, no aplica el reagendado sin costo.',
+  `Lugar de las sesiones: ${LUGAR_SESIONES}`
+];
+const terminosHTML = () => `<details class="terms"><summary>Ver términos y condiciones</summary><ol>${terminos().map(t=>`<li>${esc(t)}</li>`).join('')}</ol></details>
+  <label class="chk"><input type="checkbox" id="f-terms"> He leído y acepto los términos y condiciones</label>`;
+
+/* ===== Consultar ticket (código + teléfono) ===== */
+function startConsulta(){
+  view('consulta');
+  $('#cons').innerHTML = `<h2>Consultar mi ticket</h2><p>Escribe el código de tu ticket y el teléfono con el que lo registraste.</p>
+   <label>Código del ticket</label><input id="q-cod" placeholder="ASE-492" autocapitalize="characters">
+   <label>Teléfono</label><input id="q-tel" type="tel" inputmode="tel">
+   <p class="err" id="err"></p><button id="q-go">Consultar</button><div id="q-res"></div>`;
+  $('#q-go').onclick = async () => {
+    const cod = $('#q-cod').value.trim(), tel = $('#q-tel').value.trim();
+    if(!cod || tel.replace(/\D/g,'').length<10){ $('#err').textContent='Escribe el código y un teléfono de 10 dígitos.'; return; }
+    $('#err').textContent=''; $('#q-go').disabled = true;
+    const { data, error } = await sb.rpc('consultar_ticket',{p_codigo:cod,p_telefono:tel});
+    $('#q-go').disabled = false;
+    if(error){ $('#err').textContent='No se pudo consultar, intenta de nuevo.'; return; }
+    const t = data && data[0];
+    if(!t){ $('#q-res').innerHTML = '<div class="card"><p>No encontramos un ticket con esos datos. Revisa el código y el teléfono.</p></div>'; return; }
+    const precio = t.precio ?? PRECIOS[t.duracion];
+    const rows = t.tipo==='curso' ? [['Curso',t.curso_titulo]]
+      : [['Nivel',t.nivel],['Materia',t.materia],['Fecha',fmtDate(t.fecha)],['Hora',rango(t.hora,t.duracion)],['Duración',t.duracion+(t.duracion>1?' horas':' hora')]];
+    rows.push(['Precio',money(precio)],['Alumno',t.alumno],['Estado',t.estado]);
+    const msg = {Pendiente:'Tu ticket está pendiente. Se confirmará cuando se verifique tu pago: transfiere el monto con tu código en el concepto y envía el comprobante por WhatsApp.',
+                 Confirmado:'¡Tu lugar está confirmado! Entra a la reunión a la hora de tu clase.', Cancelado:'Este ticket fue cancelado.'}[t.estado] || '';
+    $('#q-res').innerHTML = `<div class="ticket"><div class="code">${esc(t.codigo)}</div><dl>${rows.map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl></div><p>${msg}</p>${t.estado==='Confirmado' ? (/^https?:\/\//i.test(t.enlace_meet||'') ? `<a class="meet" href="${esc(t.enlace_meet)}" target="_blank" rel="noopener">Entrar a la reunión (Google Meet)</a>` : '<p>Tu enlace de Google Meet aparecerá aquí en cuanto esté listo.</p>') : ''}`;
+  };
 }
 
 /* ===== Landing ===== */
@@ -93,12 +144,13 @@ function stepFecha(){
 function formAlumno(extra=''){
   return `<label>Nombre del alumno</label><input id="f-nom" required>
   <label>WhatsApp / teléfono</label><input id="f-tel" type="tel" inputmode="tel" required>
-  <label>Correo (opcional)</label><input id="f-cor" type="email">${extra}
+  <label>Correo (opcional)</label><input id="f-cor" type="email">${extra}${terminosHTML()}
   <p class="err" id="err"></p>`;
 }
 function leerAlumno(){
   const a = {alumno:$('#f-nom').value.trim(), telefono:$('#f-tel').value.trim(), correo:$('#f-cor').value.trim()||null};
   if(!a.alumno || a.telefono.replace(/\D/g,'').length<10){ $('#err').textContent='Escribe el nombre y un teléfono de 10 dígitos.'; return null; }
+  if(!$('#f-terms').checked){ $('#err').textContent='Debes aceptar los términos y condiciones.'; return null; }
   return a;
 }
 function stepDatos(){
@@ -163,6 +215,8 @@ async function loadAdmin(){
 }
 const alertErr = e => e && alert('Error: '+e.message);
 
+const pedirLink = (actual='') => { const v = prompt('Pega el enlace de Google Meet de esta sesión:', actual); return v === null ? null : v.trim(); };
+const linkOk = v => /^https?:\/\//i.test(v);
 async function tabTickets(filtro='Pendiente'){
   let q = sb.from('tickets').select('*').order('creado_en',{ascending:false}); if(filtro) q = q.eq('estado',filtro);
   const { data = [] } = await q;
@@ -170,9 +224,19 @@ async function tabTickets(filtro='Pendiente'){
   <div class="table-wrap"><table><tr><th>Código</th><th>Detalle</th><th>Alumno</th><th>Estado</th><th></th></tr>${data.map(t=>`<tr><td>${t.codigo}</td>
    <td>${t.tipo==='curso'?esc(t.curso_titulo):`${t.nivel} · ${esc(t.materia)}<br>${t.fecha} ${rango(t.hora,t.duracion)} (${t.duracion} h · ${money(t.precio)})`}</td>
    <td>${esc(t.alumno)}<br><a href="https://wa.me/${t.telefono.replace(/\D/g,'')}" target="_blank">${esc(t.telefono)}</a></td>
-   <td>${t.estado}</td><td>${t.estado==='Pendiente'?`<button class="ok" data-ok="${t.id}">Confirmar ticket</button> `:''}${t.estado!=='Cancelado'?`<button class="danger" data-no="${t.id}">Cancelar</button>`:''}</td></tr>`).join('')}</table></div>`;
+   <td>${t.estado}</td><td>${t.estado==='Pendiente'?`<button class="ok" data-ok="${t.id}">Confirmar ticket</button> `:''}${t.estado==='Confirmado'?`<button class="ghost" data-link="${t.id}">${t.enlace_meet?'Editar enlace':'Agregar enlace'}</button> `:''}${t.estado!=='Cancelado'?`<button class="danger" data-no="${t.id}">Cancelar</button>`:''}</td></tr>`).join('')}</table></div>`;
   $('#flt').onchange = e => tabTickets(e.target.value);
-  document.querySelectorAll('[data-ok]').forEach(b => b.onclick = async () => { const {error}=await sb.rpc('confirmar_ticket',{p_id:b.dataset.ok}); alertErr(error); tabTickets(filtro); });
+  document.querySelectorAll('[data-ok]').forEach(b => b.onclick = async () => {
+    const t = data.find(x=>x.id===b.dataset.ok);
+    const link = pedirLink(); if(link===null) return;
+    if(link ? !linkOk(link) : t.tipo==='asesoria'){ alert('Pega un enlace válido que empiece con https://'); return; }
+    if(link){ const {error:e1}=await sb.from('tickets').update({enlace_meet:link}).eq('id',t.id); if(e1){ alertErr(e1); return; } }
+    const {error}=await sb.rpc('confirmar_ticket',{p_id:t.id}); alertErr(error); tabTickets(filtro); });
+  document.querySelectorAll('[data-link]').forEach(b => b.onclick = async () => {
+    const t = data.find(x=>x.id===b.dataset.link);
+    const link = pedirLink(t.enlace_meet||''); if(!link) return;
+    if(!linkOk(link)){ alert('Pega un enlace válido que empiece con https://'); return; }
+    alertErr((await sb.from('tickets').update({enlace_meet:link}).eq('id',t.id)).error); tabTickets(filtro); });
   document.querySelectorAll('[data-no]').forEach(b => b.onclick = async () => { const {error}=await sb.from('tickets').update({estado:'Cancelado'}).eq('id',b.dataset.no); alertErr(error); tabTickets(filtro); });
 }
 async function tabBloqueos(){
@@ -228,4 +292,5 @@ function tabPres(){
 
 /* ===== Inicio ===== */
 window.addEventListener('hashchange', () => location.hash==='#admin' ? loadAdmin() : view('home'));
+renderInfo();
 loadConfig().then(() => location.hash==='#admin' ? loadAdmin() : view('home'));
