@@ -1,7 +1,7 @@
 /* ===== Utilidades ===== */
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const HORAS = ['09:00','10:00','11:00','12:00','13:00','16:00','17:00','18:00','19:00']; // edita tus horarios
+const HORAS = ['10:00-12:00','12:00-14:00','14:00-16:00','16:00-18:00','18:00-20:00']; // edita tus horarios
 const money = n => new Intl.NumberFormat('es-MX',{style:'currency',currency:'MXN'}).format(n||0);
 const iso = d => d.toISOString().slice(0,10);
 const fmtDate = s => new Date(s+'T12:00:00').toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long'});
@@ -31,7 +31,7 @@ async function crearTicket(data, prefijo){
 function ticketHTML(t, msg){
   const rows = t.rows.map(([k,v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('');
   const txt = `Hola, soy ${t.alumno}. Mi ticket ${t.codigo}:\n` + t.rows.map(([k,v])=>`${k}: ${v}`).join('\n') + `\n${msg}`;
-  const url = `https://wa.me/${(CFG.whatsapp||'').replace(/\D/g,'')}?text=${encodeURIComponent(txt)}`;
+  const url = `https://wa.me/525540576196${(CFG.whatsapp||'').replace(/\D/g,'')}?text=${encodeURIComponent(txt)}`;
   return `<div class="ticket"><div class="code">${t.codigo}</div><dl>${rows}<dt>Estado</dt><dd>Pendiente de confirmación y pago</dd></dl></div>
    <a class="wa" href="${url}" target="_blank" rel="noopener">Enviar ticket por WhatsApp</a>
    <p>Envía ahí tu comprobante de transferencia para confirmar.</p>
