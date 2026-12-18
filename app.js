@@ -33,8 +33,15 @@ function ticketHTML(t, msg){
   const txt = `Hola, soy ${t.alumno}. Mi ticket ${t.codigo}:\n` + t.rows.map(([k,v])=>`${k}: ${v}`).join('\n') + `\n${msg}`;
   const url = `https://wa.me/525540576196?text=${encodeURIComponent(txt)}`;
   return `<div class="ticket"><div class="code">${t.codigo}</div><dl>${rows}<dt>Estado</dt><dd>Pendiente de confirmación y pago</dd></dl></div>
+   <div class="card">
+     <h3>Datos para transferencia</h3>
+     <p><b>Banco:</b> BBVA</p>
+     <p><b>Titular:</b> Martin Edgar Ruiz Miguel</p>
+     <p><b>Cuenta / CLABE:</b> 012 180 01534195771 5</p>
+     <p><b>Concepto:</b> ${t.codigo} (importante poner tu ID)</p>
+   </div>
    <a class="wa" href="${url}" target="_blank" rel="noopener">Enviar ticket por WhatsApp</a>
-   <p>Envía ahí tu comprobante de transferencia para confirmar.</p>
+   <p>Realiza tu transferencia colocando <b>${t.codigo}</b> en el concepto y envía tu comprobante por WhatsApp para confirmar.</p>
    <div class="row"><button class="ghost" onclick="window.print()">Descargar / imprimir</button><button class="ghost" data-go="home">Volver al inicio</button></div>`;
 }
 
