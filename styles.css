@@ -62,7 +62,7 @@ label{font-weight:500;font-size:.85rem;color:var(--mut);letter-spacing:.03em}
 .tabs .on{background:linear-gradient(180deg,var(--ind),var(--ind2));border-color:var(--glow)}
 table{width:100%;border-collapse:collapse;font-size:.9rem}th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
 th{color:var(--mut);font-weight:500}td input{margin:0}.table-wrap{overflow-x:auto}
-.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1 1 140px}
 .tag{padding:3px 10px;border-radius:99px;background:var(--glass);border:1px solid var(--line);font-size:.8rem;color:var(--mut)}
 .err{color:var(--bad);font-weight:500}
 @media print{body{background:#fff}body::before{display:none}body *{visibility:hidden}
@@ -71,3 +71,31 @@ th{color:var(--mut);font-weight:500}td input{margin:0}.table-wrap{overflow-x:aut
  .printable .ticket,.printable .card{background:#fff;box-shadow:none;backdrop-filter:none;margin:0 0 16px;border:2px dashed #000}
  .printable .card{border:1px solid #000}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* ===== Responsivo: celular y PC ===== */
+[hidden]{display:none!important}
+input,select,textarea{font-size:16px} /* evita el zoom automático en iPhone */
+button{min-height:44px}
+main{padding-bottom:max(24px,env(safe-area-inset-bottom))}
+.days,.tabs{scrollbar-width:thin}
+#tab table{display:block;overflow-x:auto} /* tablas del admin con scroll lateral en pantallas chicas */
+@media(max-width:600px){
+ .hero{justify-items:center;text-align:center;padding:22px 18px}
+ .hero h1{font-size:1.7rem}
+ .grid{grid-template-columns:1fr}
+ h2{font-size:1.3rem}
+ .big{padding:22px}
+ .ticket .code{font-size:1.9rem}
+ .ticket dl{grid-template-columns:1fr;gap:0}.ticket dt{margin-top:8px;font-size:.8rem}
+}
+@media(min-width:900px){
+ main,.top{max-width:1080px;padding:24px}
+ .hero{grid-template-columns:170px 1fr;gap:32px;padding:40px}
+ .hero img{width:170px;height:170px}
+ .hero h1{font-size:2.6rem}.hero p{max-width:62ch;font-size:1.05rem}
+ .choices{gap:20px;margin:24px 0}
+ .big{padding:36px;font-size:1.5rem;min-height:150px;justify-content:center}
+ #flow,#cflow{max-width:680px;margin-inline:auto}
+ #cursos{grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:20px}
+ .tabs{flex-wrap:wrap}
+}
