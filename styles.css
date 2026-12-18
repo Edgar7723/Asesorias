@@ -68,3 +68,45 @@ th{color:var(--mut);font-weight:500}td input{margin:0}.table-wrap{overflow-x:aut
 @media print{body{background:#fff}body::before{display:none}body *{visibility:hidden}
  .ticket,.ticket *{visibility:visible;color:#000!important}.ticket{position:absolute;inset:0;margin:0;background:#fff;border-color:#000}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* ===== Mejoras responsivas para PC / pantallas grandes ===== */
+@media (min-width: 820px) {
+  main, .top {
+    max-width: 1080px;
+    padding: 24px 32px;
+  }
+  .hero {
+    grid-template-columns: 160px 1fr;
+    gap: 28px;
+    padding: 36px 40px;
+  }
+  .hero img {
+    width: 160px;
+    height: 160px;
+  }
+  .hero h1 {
+    font-size: 2.3rem;
+  }
+  .days {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 10px;
+    overflow-x: visible;
+  }
+  .day {
+    flex: none;
+    padding: 12px 8px;
+  }
+  .slots {
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 10px;
+  }
+  .grid {
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 18px;
+  }
+  #flow, #cflow {
+    max-width: 720px;
+    margin: 0 auto;
+  }
+}
